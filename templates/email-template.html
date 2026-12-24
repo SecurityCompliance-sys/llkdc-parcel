@@ -1,98 +1,76 @@
-<!--
-  LLKDC — เทมเพลตอีเมลแจ้งเตือนพัสดุค้างรับ (แบบ OFFICIAL / เอกสารราชการ)
-  สไตล์: หนังสือแจ้งอย่างเป็นทางการ ฟอนต์ serif โทนครีม/กรมท่า เส้นคั่นทอง
-  ใช้กับ EmailJS: service_x1ikhw4 / template_kd34iqm
-  ตัวแปร (อย่าเปลี่ยนชื่อ): recipient_name, tracking_id, pickup_point, type, sender, date, photo_buttons
-
-  สำคัญ: photo_buttons ใช้สามปีกกา {{{photo_buttons}}} เพราะเป็น HTML —
-  ถ้าใช้สองปีกกา {{ }} EmailJS จะ escape ทำให้แสดงเป็นโค้ดดิบ ไม่ใช่ปุ่ม
-
-  วิธีใช้: คัดลอกทั้งไฟล์นี้ไปวางแทนที่ใน
-  EmailJS Dashboard → Email Templates → template_kd34iqm → Content (HTML)
--->
 <!DOCTYPE html>
 <html lang="th">
-<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /></head>
-<body style="margin:0; padding:0; background-color:#e8e4da; font-family:'Times New Roman', Georgia, 'TH Sarabun New', serif;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#e8e4da; padding:36px 16px;">
-    <tr><td align="center">
-      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:600px; max-width:100%; background-color:#fdfcf9; border:1px solid #c9c0ac;">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- EmailJS: template_kd34iqm / อย่าเปลี่ยนชื่อตัวแปร / photo_buttons ต้องใช้ปีกกาสามชั้น -->
+</head>
+<body style="margin:0; padding:0; background-color:#e8e4da;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#e8e4da; font-family:'Times New Roman', Georgia, 'TH Sarabun New', serif;">
+<tr><td align="center" style="padding:28px 12px;">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background-color:#fdfcf9; border:1px solid #c9c0ac;">
 
-        <!-- Top rule -->
-        <tr><td style="height:5px; background-color:#0e2340;"></td></tr>
-        <tr><td style="height:2px; background-color:#b08d3e;"></td></tr>
+  <tr><td style="height:5px; line-height:5px; font-size:0; background-color:#0e2340;">&nbsp;</td></tr>
+  <tr><td style="height:2px; line-height:2px; font-size:0; background-color:#b08d3e;">&nbsp;</td></tr>
 
-        <!-- Letterhead -->
-        <tr><td style="padding:34px 48px 20px 48px;" align="center">
-          <div style="color:#0e2340; font-size:22px; font-weight:700; letter-spacing:2px;">LLKDC</div>
-          <div style="color:#6b6455; font-size:12px; letter-spacing:3px; text-transform:uppercase; margin-top:4px;">Security &amp; Compliance Department</div>
-          <div style="width:70px; height:1px; background-color:#b08d3e; margin:16px auto;"></div>
-          <div style="color:#0e2340; font-size:16px; font-weight:700;">หนังสือแจ้งเตือนพัสดุค้างรับ</div>
-        </td></tr>
+  <tr><td align="center" style="padding:30px 24px 22px;">
+    <div style="color:#0e2340; font-size:24px; font-weight:700; letter-spacing:2px;">LLKDC</div>
+    <div style="color:#6b6455; font-size:13px; letter-spacing:1px; margin-top:4px;">Security &amp; Compliance Department</div>
+    <div style="width:70px; height:1px; line-height:1px; font-size:0; background-color:#b08d3e; margin:16px auto;">&nbsp;</div>
+    <div style="color:#0e2340; font-size:19px; font-weight:700;">หนังสือแจ้งเตือนพัสดุค้างรับ</div>
+  </td></tr>
 
-        <!-- Reference line -->
-        <tr><td style="padding:0 48px;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-            <tr>
-              <td style="color:#6b6455; font-size:13px;">เลขที่อ้างอิง: <span style="color:#0e2340; font-weight:700;">{{tracking_id}}</span></td>
-              <td align="right" style="color:#6b6455; font-size:13px;">วันที่ {{date}}</td>
-            </tr>
-          </table>
-          <div style="width:100%; height:1px; background-color:#e0d9c8; margin:16px 0 0 0;"></div>
-        </td></tr>
+  <tr><td style="padding:0 24px;">
+    <p style="margin:0 0 14px; padding-top:20px; border-top:1px solid #e0d9c8; color:#1c1a15; font-size:16px; line-height:1.7;">เรียน {{recipient_name}}</p>
+    <p style="margin:0 0 22px; color:#33302a; font-size:16px; line-height:1.8;">ด้วยฝ่ายรักษาความปลอดภัยได้รับฝากพัสดุ/เอกสารที่ระบุถึงท่านไว้ ณ จุดรับ <strong style="white-space:nowrap;">{{pickup_point}}</strong> จึงเรียนมาเพื่อโปรดทราบและติดต่อขอรับ <strong style="color:#8a2b22; white-space:nowrap;">ภายใน 3 วัน</strong> นับจากวันที่ในหนังสือฉบับนี้</p>
+  </td></tr>
 
-        <!-- Body letter -->
-        <tr><td style="padding:24px 48px 8px 48px;">
-          <p style="margin:0 0 16px 0; color:#1c1a15; font-size:15px; line-height:1.9;">เรียน &nbsp;{{recipient_name}}</p>
-          <p style="margin:0 0 20px 0; color:#33302a; font-size:14.5px; line-height:2;">
-            ด้วยฝ่ายรักษาความปลอดภัยได้รับฝากพัสดุ/เอกสารที่ระบุถึงท่านไว้ ณ จุดรับ
-            <strong>{{pickup_point}}</strong> จึงเรียนมาเพื่อโปรดทราบและติดต่อขอรับ
-            <strong style="color:#8a2b22;">ภายใน 3 วัน</strong> นับจากวันที่ในหนังสือฉบับนี้
-          </p>
-        </td></tr>
+  <tr><td style="padding:0 24px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #e0d9c8; font-size:16px; line-height:1.5;">
+      <tr>
+        <td width="110" style="padding:11px 12px 11px 0; border-top:1px solid #e0d9c8; color:#6b6455; font-size:15px;">เลขพัสดุ</td>
+        <td style="padding:11px 0; border-top:1px solid #e0d9c8; color:#0e2340; font-weight:700;">{{tracking_id}}</td>
+      </tr>
+      <tr>
+        <td style="padding:11px 12px 11px 0; border-top:1px solid #efeadd; color:#6b6455; font-size:15px;">วันที่</td>
+        <td style="padding:11px 0; border-top:1px solid #efeadd; color:#1c1a15; font-weight:700;">{{date}}</td>
+      </tr>
+      <tr>
+        <td style="padding:11px 12px 11px 0; border-top:1px solid #efeadd; color:#6b6455; font-size:15px;">จุดรับพัสดุ</td>
+        <td style="padding:11px 0; border-top:1px solid #efeadd; color:#1c1a15; font-weight:700;">{{pickup_point}}</td>
+      </tr>
+      <tr>
+        <td style="padding:11px 12px 11px 0; border-top:1px solid #efeadd; color:#6b6455; font-size:15px;">ประเภท</td>
+        <td style="padding:11px 0; border-top:1px solid #efeadd; color:#1c1a15; font-weight:700;">{{type}}</td>
+      </tr>
+      <tr>
+        <td style="padding:11px 12px 11px 0; border-top:1px solid #efeadd; color:#6b6455; font-size:15px;">ผู้ฝากส่ง</td>
+        <td style="padding:11px 0; border-top:1px solid #efeadd; color:#1c1a15; font-weight:700;">{{sender}}</td>
+      </tr>
+    </table>
+  </td></tr>
 
-        <!-- Detail list (letter style) -->
-        <tr><td style="padding:0 48px;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e0d9c8; border-bottom:1px solid #e0d9c8;">
-            <tr>
-              <td style="padding:12px 0; color:#6b6455; font-size:13.5px; width:150px;">จุดรับพัสดุ</td>
-              <td style="padding:12px 0; color:#1c1a15; font-size:14px; font-weight:700;">{{pickup_point}}</td>
-            </tr>
-            <tr>
-              <td style="padding:12px 0; border-top:1px solid #efeadd; color:#6b6455; font-size:13.5px;">ประเภท</td>
-              <td style="padding:12px 0; border-top:1px solid #efeadd; color:#1c1a15; font-size:14px; font-weight:700;">{{type}}</td>
-            </tr>
-            <tr>
-              <td style="padding:12px 0; border-top:1px solid #efeadd; color:#6b6455; font-size:13.5px;">ผู้ฝาก/ผู้ส่ง</td>
-              <td style="padding:12px 0; border-top:1px solid #efeadd; color:#1c1a15; font-size:14px; font-weight:700;">{{sender}}</td>
-            </tr>
-          </table>
-        </td></tr>
+  <tr><td style="padding:20px 24px 0;">
+    <div style="color:#6b6455; font-size:15px; margin-bottom:10px;">ภาพถ่ายพัสดุ</div>
+    <div>{{{photo_buttons}}}</div>
+  </td></tr>
 
-        <!-- Photos -->
-        <tr><td style="padding:22px 48px 0 48px;">
-          <div style="color:#6b6455; font-size:13px; margin-bottom:8px;">เอกสารแนบ (ภาพถ่ายพัสดุ):</div>
-          <div>{{{photo_buttons}}}</div>
-        </td></tr>
+  <tr><td style="padding:22px 24px 0;">
+    <p style="margin:0 0 16px; color:#33302a; font-size:16px; line-height:1.8;">จึงเรียนมาเพื่อโปรดดำเนินการ และขอขอบคุณมา ณ โอกาสนี้</p>
+    <p style="margin:0; color:#0e2340; font-size:16px; line-height:1.6; font-weight:700;">ฝ่ายรักษาความปลอดภัย<span style="white-space:nowrap;">และการปฏิบัติตามข้อกำหนด</span></p>
+    <p style="margin:0; color:#6b6455; font-size:15px; line-height:1.6;">LLKDC Security &amp; Compliance Department</p>
+  </td></tr>
 
-        <!-- Closing -->
-        <tr><td style="padding:26px 48px 0 48px;">
-          <p style="margin:0; color:#33302a; font-size:14px; line-height:1.9;">จึงเรียนมาเพื่อโปรดดำเนินการ และขอขอบคุณมา ณ โอกาสนี้</p>
-          <p style="margin:18px 0 0 0; color:#0e2340; font-size:14px; font-weight:700;">ฝ่ายรักษาความปลอดภัยและการปฏิบัติตามข้อกำหนด</p>
-          <p style="margin:2px 0 0 0; color:#6b6455; font-size:13px;">LLKDC — Security &amp; Compliance Department</p>
-        </td></tr>
+  <tr><td align="center" style="padding:26px 24px 24px;">
+    <div style="border-top:1px solid #e0d9c8; padding-top:14px; color:#6b6455; font-size:13px; line-height:1.7;">หนังสือฉบับนี้จัดทำโดยระบบอัตโนมัติ <span style="white-space:nowrap;">กรุณาอย่าตอบกลับ</span><br>หากรับพัสดุแล้ว <span style="white-space:nowrap;">โปรดแจ้งเจ้าหน้าที่เพื่อปิดรายการ</span></div>
+  </td></tr>
 
-        <!-- Footer -->
-        <tr><td style="padding:28px 48px;">
-          <div style="border-top:1px solid #e0d9c8; padding-top:14px; color:#9a927f; font-size:11.5px; line-height:1.6;" align="center">
-            หนังสือฉบับนี้จัดทำโดยระบบอัตโนมัติ กรุณาอย่าตอบกลับ · หากรับพัสดุแล้วโปรดแจ้งเจ้าหน้าที่เพื่อปิดรายการ
-          </div>
-        </td></tr>
-
-        <tr><td style="height:2px; background-color:#b08d3e;"></td></tr>
-        <tr><td style="height:5px; background-color:#0e2340;"></td></tr>
-      </table>
-    </td></tr>
-  </table>
+  <tr><td style="height:2px; line-height:2px; font-size:0; background-color:#b08d3e;">&nbsp;</td></tr>
+  <tr><td style="height:5px; line-height:5px; font-size:0; background-color:#0e2340;">&nbsp;</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
 </body>
 </html>
