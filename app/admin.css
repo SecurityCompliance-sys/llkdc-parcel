@@ -1,0 +1,23 @@
+/* หน้า Admin ใช้คู่กับ style.css */
+.in #login,html:not(.in) #people{display:none}
+input[type=password],input[type=email]{width:100%;min-height:58px;padding:10px 18px;border:var(--bw) solid var(--line);border-radius:var(--r);background:var(--field);font-size:18px;appearance:none}
+
+/* เข้าสู่ระบบ */
+.gate{display:grid;align-content:center;justify-items:center;gap:14px;min-height:100dvh;padding:24px 16px}
+.gate-card{width:100%;max-width:420px;padding:12px;border-radius:var(--r2);background:var(--surface)}
+.gate-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 14px 16px 22px;border-radius:18px;background:var(--peach)}.gate-top h1{font-size:26px}.gate-top img{width:132px;height:auto;flex:none}
+.gate form{display:grid;gap:20px;padding:24px 10px 10px}.gate label{font-size:19px}.gate form .btn{min-height:60px;font-size:18px}
+
+/* รายชื่อ */
+.back h1{flex:1;font-size:23px}.back{gap:10px}
+.out{min-height:48px;background:#fff}
+.seek{display:flex;gap:10px}.seek input{flex:1;border-color:transparent;background:#fafcfc}.seek .btn{min-height:54px;flex:none}
+.tools .chip span{gap:6px}.tools .chip b{font-variant-numeric:tabular-nums}
+#people .item{padding:6px}.item-main span{overflow-wrap:anywhere}.item-open>.ic{color:var(--mute);margin-right:6px}.item-main .none{color:var(--link)}
+
+/* กล่องโต้ตอบ */
+.danger{color:var(--late)}.danger:hover{background:#fbe1db!important}
+#deleteDialog[open]{display:grid;gap:12px;padding:24px 20px 20px}#deleteDialog h2{padding:0;overflow-wrap:anywhere}#deleteDialog p{color:var(--mute)}
+#deleteDialog .nav{margin-top:8px}#deleteDialog .nav .btn{flex:1;background:#f3f3f6}#deleteDialog .nav .wipe{background:var(--late);color:#fff}#deleteDialog .nav .wipe:hover{background:#8f1c0e}
+@media(max-width:560px){.out{width:48px;padding:0}.out span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:380px){.gate-top img{width:104px}.seek .btn{padding-inline:16px}}

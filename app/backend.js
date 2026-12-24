@@ -1,6 +1,6 @@
 // การเชื่อมต่อภายนอกทั้งหมด (Firestore, Cloudinary, EmailJS, Excel) แยกจากหน้าจอ
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-import { getFirestore, collection, doc, getDocs, addDoc, updateDoc, query, orderBy, serverTimestamp }
+import { getFirestore, collection, doc, getDocs, addDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 const db = getFirestore(initializeApp({
@@ -28,8 +28,11 @@ export async function listPackages() {
 
 export async function listMapping() {
   const snap = await getDocs(query(collection(db, 'mapping'), orderBy('order')));
-  return snap.docs.map(d => d.data());
+  return snap.docs.map(d => ({ ...d.data(), id: d.id }));
 }
+export const addPerson = data => addDoc(collection(db, 'mapping'), data);
+export const updatePerson = (id, data) => updateDoc(doc(db, 'mapping', id), data);
+export const deletePerson = id => deleteDoc(doc(db, 'mapping', id));
 
 export async function nextTrackingId() {
   try {
