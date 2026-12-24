@@ -7,107 +7,119 @@
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../icons/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.json">
-<meta name="theme-color" content="#1d4fd8">
-<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=Noto+Sans+Thai+Looped:wght@400;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#ffffff">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
 <style>
-/* แบบที่ 3 เคาน์เตอร์ — Inclusive Design + Bento: ปุ่มใหญ่ ตัวหนังสือมีหัว ทำทีละขั้น */
-:root{color-scheme:light;--font:'Noto Sans Thai Looped','Sarabun','Noto Sans Thai',sans-serif;--disp:'Mitr',var(--font);
---bg:#1d4fd8;--surface:#fff;--field:#fff;--ink:#0b1b45;--mute:#4a567a;--line:#8e9ac0;--hair:#dde3f3;--hover:#edf2ff;
---act:#ff9a3d;--act-2:#ffb066;--on-act:#2b1400;--link:#1a47c4;--focus:#ffd23d;--pick:#0b1b45;--on-pick:#fff;
---late:#b3230c;--done:#0b7a4b;--on-done:#fff;--toast:#0b1b45;--on-toast:#fff;--r:14px;--r2:24px;--bw:2px}
+/* แบบที่ 3 เคาน์เตอร์ (มินิมอล) — พื้นขาว สีเดียว ฟอนต์เดียว ปุ่มใหญ่ ทำทีละขั้น */
+:root{color-scheme:light;--font:'IBM Plex Sans Thai Looped','Noto Sans Thai Looped','Sarabun',sans-serif;
+--bg:#fff;--surface:#fff;--field:#fff;--ink:#16181d;--mute:#626873;--line:#8a909b;--hair:#e6e8ec;--hover:#f4f6f9;
+--act:#1d4fd8;--act-2:#163fb0;--on-act:#fff;--soft:#e9effd;--link:#1d4fd8;--focus:#16181d;--pick:#1d4fd8;--on-pick:#fff;
+--late:#c0260d;--done:#1d4fd8;--on-done:#fff;--toast:#16181d;--on-toast:#fff;--r:12px;--r2:20px;--bw:1px}
 body{font-size:18px}
-h1,h2,h3,.btn,.tile,.chip span,.pkg-id,.saved-id{font-family:var(--disp);font-weight:500}
-.wrap{max-width:1080px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
-.hi{color:#fff;display:flex;justify-content:space-between;align-items:start;gap:16px;margin-bottom:20px}.hi h1{font-size:clamp(28px,5vw,44px);line-height:1.2}.hi p{font-size:17px}
-.hi .btn,.back .btn{background:#ffffff26;border-color:transparent;color:#fff}.hi .btn:hover,.back .btn:hover{background:#ffffff40}
-.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.tile{display:grid;align-content:space-between;gap:8px;min-height:138px;padding:20px;border:0;border-radius:var(--r2);background:#fff;color:var(--ink);text-decoration:none;text-align:start;font-size:19px;line-height:1.3;transition:background-color .18s}
-.tile:hover{background:var(--hover)}.tile b{font-size:50px;line-height:1;font-weight:500}.tile .ic{width:34px;height:34px}
-.tile small{display:block;font:400 16px/1.45 var(--font)}
-.tile.go{grid-column:span 2;grid-row:span 2;position:relative;overflow:hidden;font-size:clamp(28px,4vw,40px);min-height:290px;align-content:end}
-.tile.in{background:var(--act)}.tile.in:hover{background:var(--act-2)}.tile.out{background:#0b1b45;color:#fff}.tile.out:hover{background:#152a63}
-.go svg.art{position:absolute;top:0;right:0;width:62%;height:auto}
-.has-late .tile.late{background:#ffe0d8;color:#7d1605}.has-late .tile.late:hover{background:#ffd0c4}
-.back{display:flex;align-items:center;gap:14px;color:#fff;margin-bottom:16px}.back h2{font-size:clamp(24px,4vw,32px)}.back .btn{min-height:52px}
-.sheet{background:#fff;border-radius:var(--r2);padding:clamp(18px,3vw,32px)}
+h1,h2,h3{font-weight:600}
+.wrap{max-width:680px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 56px max(20px,env(safe-area-inset-left))}
+.ic{stroke-width:1.75}
+/* หน้าแรก: หนึ่งประโยค สองปุ่ม รายการสั้น */
+.hi{display:flex;justify-content:space-between;align-items:start;gap:16px;padding-block:clamp(12px,5vh,56px) clamp(24px,4vh,40px)}
+.hi h1{font-size:clamp(32px,8vw,46px);line-height:1.25;letter-spacing:-.01em}.hi .btn{margin:4px -12px 0 0}.hi p{color:var(--mute);margin-top:6px}
+.btn.icon,.btn.bare{border-color:transparent;background:none}.btn.icon:hover,.btn.bare:hover{background:var(--hover);border-color:transparent}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.go a{display:flex;align-items:center;gap:14px;min-height:112px;padding:20px 24px;border-radius:var(--r2);background:var(--soft);color:var(--act);font-size:23px;font-weight:600;line-height:1.3;text-decoration:none;transition:background-color .18s}
+.go a:hover{background:#dbe5fc}.go a:first-child{background:var(--act);color:#fff}.go a:first-child:hover{background:var(--act-2)}
+.go .ic{width:30px;height:30px}
+.rows{margin-top:28px}
+.rows a{display:flex;justify-content:space-between;align-items:center;min-height:60px;border-bottom:1px solid var(--hair);text-decoration:none;transition:color .18s}
+.rows a:hover{color:var(--act)}.rows li:last-child a{border:0}
+.rows b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}.rows .ic{color:var(--mute)}
+.has-late .late-row{color:var(--late)}
+.back{display:flex;align-items:center;gap:6px;margin:0 0 20px -12px}.back h2{font-size:26px}.back .btn{width:48px;min-height:48px}.back .ic{width:26px;height:26px}
 /* ทีละขั้น */
-.flow{max-width:760px;margin:auto}
-.marks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:24px;font-size:16px;color:var(--mute)}.marks li{border-top:8px solid var(--hair);padding-top:8px}.marks [aria-current]{border-color:var(--link);color:var(--ink);font-weight:700}.marks .done{border-color:var(--done)}
-[data-step]{display:grid;gap:22px}.flow label:not(.chip,.drop),.flow .lab{font-size:20px;font-weight:700}
-.flow .chip span{min-height:68px;font-size:21px}.flow .chip input:checked+span::after{content:"✓"}.big .chip span{min-height:112px;font-size:25px}
-.flow input[type=text]{min-height:62px;font-size:20px}.drop{min-height:110px;font-size:20px}
-.nav{display:flex;gap:12px;margin-top:6px}.nav .btn{min-height:64px;font-size:21px}.nav .primary{flex:1}
-.sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;background:var(--hover);border-radius:var(--r);padding:16px 18px}.sum dt{color:var(--mute)}.sum dd{margin:0;font-weight:700}
-#pendingList{display:grid;gap:0;margin-top:14px}
-.pkg{display:grid;grid-template:"name go" "meta go" "age go"/minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:18px 0;border-top:2px solid var(--hair)}
-.pkg-id{display:none}.pkg-name{grid-area:name;font-size:21px}.pkg-meta{grid-area:meta;color:var(--mute);font-size:17px;display:flex;flex-wrap:wrap;gap:0 14px}.pkg-age{grid-area:age;font-size:17px}.pkg.late .pkg-age{color:var(--late)}.pkg .btn{grid-area:go;min-height:60px;font-size:19px;padding-inline:24px}
-.tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:12px;margin-bottom:14px}.tools .chip span{font-size:17px;padding-inline:4px}#dashCount{color:var(--mute)}
-input[type=search]{min-height:56px}
-.rep{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}.acts p{margin-right:auto}
-/* รายการเป็นการ์ดเสมอ ไม่ต้องเลื่อนตารางไปด้านข้าง */
-.tbl,.tbl tbody{display:block}.tbl{font-size:17px}.tbl thead{display:none}.tbl tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"rcpt status" "id pics" "type pics" "sender pics" "date pics" "recv pics";gap:0 14px;padding:14px 0;border-top:2px solid var(--hair)}
-.tbl td{padding:0;color:var(--mute)}.tbl .c-rcpt{grid-area:rcpt;font:500 20px/1.4 var(--disp);color:var(--ink)}.c-id{grid-area:id}.c-status{grid-area:status}.c-type{grid-area:type}.tbl .at{display:inline}.tbl .c-point,.tbl .nil{display:none}.tbl .c-status,.tbl .c-pics{justify-self:end}.c-sender{grid-area:sender}.c-date{grid-area:date}.c-recv{grid-area:recv}.c-pics{grid-area:pics;align-self:end}.c-sender::before,.c-date::before,.c-recv::before{content:attr(data-l) " "}
-.pic{width:46px;height:46px}.tag{padding:4px 12px;border-radius:99px;background:var(--hover);color:var(--ink);font-size:16px}.tag.late{background:#ffe0d8;color:#7d1605}.tag.done{background:#dcf5e8;color:#075435}
-.dlg input[type=text]{min-height:58px}.dlg .btn.primary{min-height:62px;font-size:20px}
-@media(min-width:861px){.tbl tbody{display:grid;grid-template-columns:1fr 1fr;gap:0 36px}}
-@media(max-width:700px){.bento{grid-template-columns:1fr 1fr;gap:12px}.tile{min-height:122px;padding:16px;font-size:17px}.tile b{font-size:42px}.tile.go{min-height:176px;font-size:27px}.go svg.art{width:46%}.tools,.rep{grid-template-columns:minmax(0,1fr)}.tools .chip span{font-size:15px;min-height:52px}.marks{font-size:15px}}
-@media(max-width:420px){.pkg .btn{padding-inline:16px}.flow .packs span{font-size:18px}}
+.marks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:32px}
+.marks li{height:4px;border-radius:2px;background:var(--hair);font-size:0}.marks .done,.marks [aria-current]{background:var(--act)}
+[data-step]{display:grid;gap:30px}.field{gap:10px}.flow label:not(.chip,.drop),.flow .lab{font-size:20px}
+.flow .chip span{min-height:64px;font-size:20px}.big .chip span{min-height:92px;font-size:23px}
+.chip input:checked+span{font-weight:600}.chip input:not(:checked)+span:hover{border-color:var(--ink)}
+.flow input[type=text]{min-height:60px;font-size:20px;padding-inline:16px}
+.drop{min-height:104px;border:1px dashed var(--line)}.drop b{font-weight:400}
+.nav{display:flex;gap:8px;margin-top:6px}.nav .btn{min-height:62px;font-size:20px}.nav .primary{flex:1}
+.sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 20px}.sum dt{color:var(--mute)}.sum dd{margin:0}
+/* รายการ */
+input[type=search]{min-height:56px;padding-inline:16px}
+#pendingList{margin-top:12px}
+.pkg{display:grid;grid-template:"name go" "meta go" "age go"/minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:18px 0;border-bottom:1px solid var(--hair)}
+.pkg-id{display:none}.pkg-name{grid-area:name;font-size:19px}.pkg-meta{grid-area:meta;color:var(--mute);font-size:16px;display:flex;flex-wrap:wrap;gap:0 12px}
+.pkg-age{grid-area:age;font-size:16px;font-weight:400;color:var(--mute)}.pkg .btn{grid-area:go;min-height:52px;background:var(--soft);border-color:transparent;color:var(--act)}.pkg .btn:hover{background:#dbe5fc}
+.pkg-age .ic,.tag .ic{display:none}.late .pkg-age,.tag.late{color:var(--late);font-weight:600}.late .pkg-age .ic,.tag.late .ic{display:block}
+.tools .chips{margin-top:8px;gap:0;border-bottom:1px solid var(--hair)}
+.tools .chip span{border:0;border-radius:0;padding-inline:2px;font-size:17px;color:var(--mute);white-space:nowrap}.tools .chip input:checked+span{background:none;color:var(--act);box-shadow:inset 0 -3px var(--act)}.tools .chip input:not(:checked)+span:hover{color:var(--ink)}
+#dashCount,#reportCount{color:var(--mute);font-size:16px}#dashCount{padding-top:14px}
+.tbl,.tbl tbody{display:block}.tbl{font-size:16px}.tbl thead{display:none}
+.tbl tr{position:relative;display:flex;flex-wrap:wrap;gap:0 12px;padding:16px 0;border-bottom:1px solid var(--hair)}
+.tbl td{padding:0;color:var(--mute)}.tbl .c-rcpt{flex-basis:100%;order:-1;padding-right:110px;font-size:19px;font-weight:600;color:var(--ink)}.tbl .c-status{position:absolute;right:0;top:18px}
+.tbl .c-sender,.tbl .c-date,.tbl .c-recv{flex-basis:100%}.tbl .c-sender::before{content:"จาก "}.tbl .c-date::before{content:"เข้า "}.tbl .c-recv::before{content:"รับ "}.tbl .nil{display:none}
+.tbl .c-pics{position:absolute;right:-10px;bottom:12px}.pic{width:44px;height:44px;margin:0;border:0;color:var(--act)}.pic:hover{background:var(--soft)}.pic .ic{width:24px;height:24px}
+.tag{font-weight:400}
+.rep{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;margin-bottom:16px}.rep .field{gap:6px}.rep label{font-weight:400;color:var(--mute);font-size:16px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--hair)}.acts p{margin-right:auto}.acts .bare{margin-right:-19px;color:var(--act)}.acts .bare+.bare{margin-left:19px}.acts .primary{width:100%;min-height:56px}
+/* กล่องโต้ตอบ */
+.dlg{padding:26px}.dlg::backdrop{background:#16181d80}.dlg input[type=text]{min-height:58px}.dlg .btn.primary{min-height:60px;font-size:19px}
+.ptr span{box-shadow:none}
+@media(max-width:560px){.go{grid-template-columns:minmax(0,1fr)}.go a{min-height:92px}}
+@media(max-width:380px){.tools .chip span{font-size:15px}.flow .packs span{font-size:18px}.rep input{font-size:16px;padding-inline:10px}}
 </style>
 </head>
 <body>
 <div class="wrap"><main>
   <section data-pane="home">
-    <header class="hi"><div><h1>มีพัสดุรอผู้รับ <span data-stat="pending">-</span> ชิ้น</h1><p>LLKDC ศูนย์กระจายสินค้าลาดหลุมแก้ว</p></div><button class="btn icon" type="button" data-refresh aria-label="รีเฟรชข้อมูล"><i data-i="refresh"></i></button></header>
-    <div class="bento">
-      <a class="tile go in" href="#register"><svg class="art" viewBox="0 0 200 180" aria-hidden="true"><path d="M20 62 104 30l78 26-80 36z" fill="#ffe3c2"/><path d="M20 62l82 30v84L20 142z" fill="#e67a1a"/><path d="M182 56l-80 36v84l80-38z" fill="#c25f0a"/><path d="M52 50l82 28v30l16-7V71L70 43z" fill="#fff" opacity=".85"/><path d="M34 98l36 13v22l-36-13z" fill="#fff"/><path d="M40 107l24 9M40 114l16 6" stroke="#2b1400" stroke-width="3"/></svg><span>รับพัสดุเข้า<small>มีคนนำของมาฝาก</small></span></a>
-      <a class="tile go out" href="#update"><svg class="art" viewBox="0 0 200 180" aria-hidden="true"><path d="M62 52l52-20 48 16-50 22z" fill="#ffd0a0"/><path d="M62 52l50 18v50l-50-19z" fill="#ff9a3d"/><path d="M162 48l-50 22v50l50-22z" fill="#d9701a"/><path d="M200 118c-30-8-52 4-74 12-14 5-34 2-52-6-10-4-18 6-8 13 22 16 50 22 74 16 20-5 38-6 60 0z" fill="#7da2ff"/><path d="M200 144c-20-6-40-5-60 0-24 6-50 0-72-15 20 28 54 38 82 34 18-2 34-2 50 2z" fill="#4f7df0"/></svg><span>ส่งมอบให้ผู้รับ<small>มีคนมารับของ</small></span></a>
-      <a class="tile late" href="#dashboard" data-filter="late"><b data-stat="overdue">-</b>ค้างเกิน 3 วัน</a>
-      <a class="tile" href="#dashboard" data-filter=""><b data-stat="today">-</b>เข้าวันนี้</a>
-      <a class="tile" href="#dashboard" data-filter="ค้างรับ" data-find="ป้อมหน้า"><span><b data-point="ป้อมหน้า">-</b></span>ค้างที่ป้อมหน้า</a>
-      <a class="tile" href="#dashboard" data-filter="ค้างรับ" data-find="แคนทีน"><span><b data-point="แคนทีน">-</b></span>ค้างที่แคนทีน</a>
-      <a class="tile" href="#dashboard" data-filter="" style="grid-column:span 2;min-height:96px"><i data-i="list"></i>ดูรายการทั้งหมด</a>
-      <a class="tile" href="#report" style="grid-column:span 2;min-height:96px"><i data-i="report"></i>รายงานและ Excel</a>
-    </div>
+    <header class="hi"><div><h1>มีพัสดุรอผู้รับ <span class="w"><span data-stat="pending">-</span> ชิ้น</span></h1><p>เข้าวันนี้ <span data-stat="today">-</span> ชิ้น</p></div><button class="btn icon" type="button" data-refresh aria-label="รีเฟรชข้อมูล"><i data-i="refresh"></i></button></header>
+    <nav class="go" aria-label="งานหลัก"><a href="#register"><i data-i="plus"></i>รับพัสดุเข้า</a><a href="#update"><i data-i="hand"></i>ส่งมอบให้ผู้รับ</a></nav>
+    <ul class="rows">
+      <li><a class="late-row" href="#dashboard" data-filter="late">ค้างเกิน 3 วัน<b data-stat="overdue">-</b></a></li>
+      <li><a href="#dashboard" data-filter="ค้างรับ" data-find="ป้อมหน้า">ค้างที่ป้อมหน้า<b data-point="ป้อมหน้า">-</b></a></li>
+      <li><a href="#dashboard" data-filter="ค้างรับ" data-find="แคนทีน">ค้างที่แคนทีน<b data-point="แคนทีน">-</b></a></li>
+      <li><a href="#dashboard" data-filter="">รายการทั้งหมด<i data-i="next"></i></a></li>
+      <li><a href="#report">รายงานและ Excel<i data-i="next"></i></a></li>
+    </ul>
   </section>
 
   <section data-pane="register" class="flow" hidden>
-    <div class="back"><a class="btn" href="#home"><i data-i="home"></i>หน้าแรก</a><h2>รับพัสดุเข้า</h2></div>
-    <form id="registerForm" class="sheet" novalidate>
+    <div class="back"><a class="btn icon" href="#home" aria-label="กลับหน้าแรก"><i data-i="back"></i></a><h2>รับพัสดุเข้า</h2></div>
+    <form id="registerForm" novalidate>
       <ol class="marks"><li data-stepmark>ของอะไร</li><li data-stepmark>ส่งถึงใคร</li><li data-stepmark>รูปและบันทึก</li></ol>
       <div data-step>
         <div class="field big"><span class="lab">วางของไว้ที่ไหน</span><div class="chips" id="pickupPoint" role="radiogroup" aria-label="จุดรับ"><label class="chip"><input type="radio" name="pickupPoint" value="ป้อมหน้า"><span>ป้อมหน้า</span></label><label class="chip"><input type="radio" name="pickupPoint" value="แคนทีน"><span>แคนทีน</span></label></div><p class="err" id="pickupPointErr" role="alert"></p></div>
         <div class="field packs"><span class="lab">เป็นของประเภทไหน</span><div class="chips" id="packageType" role="radiogroup" aria-label="ประเภท"><label class="chip"><input type="radio" name="packageType" value="พัสดุ"><span>พัสดุ</span></label><label class="chip"><input type="radio" name="packageType" value="เอกสาร"><span>เอกสาร</span></label><label class="chip"><input type="radio" name="packageType" value="บิล"><span>บิล</span></label></div><p class="err" id="packageTypeErr" role="alert"></p></div>
-        <div class="nav"><button class="btn primary">ถัดไป<i data-i="next"></i></button></div>
+        <div class="nav"><button class="btn primary">ถัดไป</button></div>
       </div>
       <div data-step hidden>
         <div class="field"><label for="recipientSearch">ผู้รับหรือแผนก</label><div class="combo"><input id="recipientSearch" type="text" role="combobox" aria-expanded="false" aria-controls="recipientList" autocomplete="off"><ul id="recipientList" role="listbox" hidden></ul></div><p class="err" id="recipientSearchErr" role="alert"></p></div>
         <div class="field"><label for="sender">ใครฝากส่ง (ไม่ใส่ก็ได้)</label><input id="sender" type="text" autocomplete="off" placeholder="บริษัท หน่วยงาน หรือชื่อคน"></div>
-        <div class="nav"><button class="btn" type="button" data-prev>ย้อนกลับ</button><button class="btn primary">ถัดไป<i data-i="next"></i></button></div>
+        <div class="nav"><button class="btn bare" type="button" data-prev>ย้อนกลับ</button><button class="btn primary">ถัดไป</button></div>
       </div>
       <div data-step hidden>
         <div class="field"><span class="lab">รูปพัสดุ (ไม่เกิน 3 รูป)</span><input id="files" class="sr" type="file" accept="image/*" multiple><label class="drop" id="photoDrop" for="files"><i data-i="camera"></i><b>ถ่ายหรือเลือกรูป</b></label><div class="thumbs" id="photoThumbs"></div></div>
         <dl class="sum"><dt>ถึง</dt><dd data-mirror="recipient">-</dd><dt>จาก</dt><dd data-mirror="sender">-</dd><dt>ประเภท</dt><dd data-mirror="packageType">-</dd><dt>จุดรับ</dt><dd data-mirror="pickupPoint">-</dd></dl>
-        <div class="nav"><button class="btn" type="button" data-prev>ย้อนกลับ</button><button class="btn primary" id="btnSave"><i data-i="check"></i><span>บันทึก</span></button></div>
+        <div class="nav"><button class="btn bare" type="button" data-prev>ย้อนกลับ</button><button class="btn primary" id="btnSave"><span>บันทึก</span></button></div>
       </div>
     </form>
   </section>
 
   <section data-pane="update" hidden>
-    <div class="back"><a class="btn" href="#home"><i data-i="home"></i>หน้าแรก</a><h2>ส่งมอบให้ผู้รับ</h2></div>
-    <div class="sheet"><input id="searchPackage" type="search" aria-label="ค้นหาพัสดุค้างรับ" placeholder="พิมพ์ชื่อคนที่มารับ"><div id="pendingList" data-list></div></div>
+    <div class="back"><a class="btn icon" href="#home" aria-label="กลับหน้าแรก"><i data-i="back"></i></a><h2>ส่งมอบให้ผู้รับ</h2></div>
+    <div><input id="searchPackage" type="search" aria-label="ค้นหาพัสดุค้างรับ" placeholder="พิมพ์ชื่อคนที่มารับ"><div id="pendingList" data-list></div></div>
   </section>
 
   <section data-pane="dashboard" hidden>
-    <div class="back"><a class="btn" href="#home"><i data-i="home"></i>หน้าแรก</a><h2>รายการพัสดุ</h2></div>
-    <div class="sheet"><div class="tools"><input id="dashSearch" type="search" aria-label="ค้นหา" placeholder="ผู้รับ ผู้ส่ง หรือจุดรับ"><div class="chips" role="radiogroup" aria-label="สถานะ"><label class="chip"><input type="radio" name="statusFilter" value="" checked><span>ทั้งหมด</span></label><label class="chip"><input type="radio" name="statusFilter" value="ค้างรับ"><span>ค้างรับ</span></label><label class="chip"><input type="radio" name="statusFilter" value="late"><span>เกิน 3 วัน</span></label><label class="chip"><input type="radio" name="statusFilter" value="รับแล้ว"><span>รับแล้ว</span></label></div></div>
+    <div class="back"><a class="btn icon" href="#home" aria-label="กลับหน้าแรก"><i data-i="back"></i></a><h2>รายการพัสดุ</h2></div>
+    <div><div class="tools"><input id="dashSearch" type="search" aria-label="ค้นหา" placeholder="ผู้รับ ผู้ส่ง หรือจุดรับ"><div class="chips" role="radiogroup" aria-label="สถานะ"><label class="chip"><input type="radio" name="statusFilter" value="" checked><span>ทั้งหมด</span></label><label class="chip"><input type="radio" name="statusFilter" value="ค้างรับ"><span>ค้างรับ</span></label><label class="chip"><input type="radio" name="statusFilter" value="late"><span>เกิน 3 วัน</span></label><label class="chip"><input type="radio" name="statusFilter" value="รับแล้ว"><span>รับแล้ว</span></label></div></div>
       <p id="dashCount" aria-live="polite"></p><div id="dashList" data-list></div></div>
   </section>
 
   <section data-pane="report" hidden>
-    <div class="back"><a class="btn" href="#home"><i data-i="home"></i>หน้าแรก</a><h2>รายงาน</h2></div>
-    <div class="sheet"><div class="rep"><div class="field"><label for="reportRecipient">ผู้รับ</label><input id="reportRecipient" type="search"></div><div class="field"><label for="reportSender">ผู้ฝากส่ง</label><input id="reportSender" type="search"></div><div class="field"><label for="reportFrom">ตั้งแต่วันที่</label><input id="reportFrom" type="date"></div><div class="field"><label for="reportTo">ถึงวันที่</label><input id="reportTo" type="date"></div></div>
-      <div class="acts"><p id="reportCount" aria-live="polite"></p><button class="btn" id="btnReportClear" type="button">ล้างตัวกรอง</button><a class="btn" href="../admin.html"><i data-i="shield"></i>Admin</a><button class="btn primary" id="btnExport" type="button"><i data-i="download"></i><span>Export Excel</span></button></div><div id="reportList" data-list></div></div>
+    <div class="back"><a class="btn icon" href="#home" aria-label="กลับหน้าแรก"><i data-i="back"></i></a><h2>รายงาน</h2></div>
+    <div><div class="rep"><div class="field"><label for="reportRecipient">ผู้รับ</label><input id="reportRecipient" type="search"></div><div class="field"><label for="reportSender">ผู้ฝากส่ง</label><input id="reportSender" type="search"></div><div class="field"><label for="reportFrom">ตั้งแต่วันที่</label><input id="reportFrom" type="date"></div><div class="field"><label for="reportTo">ถึงวันที่</label><input id="reportTo" type="date"></div></div>
+      <div class="acts"><p id="reportCount" aria-live="polite"></p><button class="btn bare" id="btnReportClear" type="button">ล้างตัวกรอง</button><a class="btn bare" href="../admin.html">Admin</a><button class="btn primary" id="btnExport" type="button"><i data-i="download"></i><span>Export Excel</span></button></div><div id="reportList" data-list></div></div>
   </section>
 </main></div>
 <script type="module" src="app.js"></script>
