@@ -1,21 +1,73 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ระบบแจ้งเตือนพัสดุ LLKDC</title>
-<link rel="icon" type="image/svg+xml" href="../favicon.svg">
-<link rel="apple-touch-icon" sizes="180x180" href="../icons/apple-touch-icon.png">
-<link rel="manifest" href="../manifest.json">
-<meta name="theme-color" content="#e6e7ec">
-<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600&family=Manrope:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="base.css">
-<style>
-/* แบบที่ 4 กล่องพัสดุ — ตามภาพตัวอย่าง: พื้นเทาอ่อนเหลือบเขียว การ์ดโค้งมน ส้มอำพัน กล่องพัสดุสามมิติ */
+/* พื้นเทาอ่อนเหลือบเขียว การ์ดโค้งมน ส้มอำพัน กล่องพัสดุสามมิติ */
 :root{color-scheme:light;--font:'Manrope','Anuphan','Noto Sans Thai',sans-serif;
 --bg:#e6e7ec;--surface:#fff;--card:#f8f8fa;--field:#fff;--ink:#17181c;--mute:#5d616a;--line:#8d919b;--hair:#e4e5ea;--hover:#fbf1e6;
 --act:#e0984e;--act-2:#e9a964;--on-act:#2b1708;--peach:#fbe9dc;--link:#8a4a0b;--focus:#17181c;--pick:#e0984e;--on-pick:#2b1708;
 --late:#ad2413;--done:#1c6a4d;--on-done:#fff;--toast:#17181c;--on-toast:#fff;--r:16px;--r2:26px;--bw:1px}
+
+/* ส่วนประกอบพื้นฐาน */
+*{box-sizing:border-box;min-width:0;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);min-height:100dvh;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+h1,h2,h3{line-height:1.25;text-wrap:balance}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+button,label[for],.chip{cursor:pointer}
+img{max-width:100%}
+ul,ol{list-style:none;padding:0}
+.ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sr,.chip input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible,.chip input:focus-visible+span,.sr:focus-visible+.drop{outline:3px solid var(--focus);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border:var(--bw) solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);font-weight:600;text-decoration:none;transition:background-color .18s,color .18s,border-color .18s}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--act);border-color:var(--act);color:var(--on-act)}
+.btn.primary:hover{background:var(--act-2);border-color:var(--act-2)}
+.btn.icon{padding:0;width:44px;flex:none}
+.btn.quiet{border-color:transparent;background:none;padding-inline:4px;color:var(--link)}
+.btn:disabled{opacity:.65;cursor:progress}
+.busy .ic{animation:spin .8s linear infinite}
+input[type=text],input[type=search],input[type=date]{width:100%;min-height:48px;padding:10px 14px;border:var(--bw) solid var(--line);border-radius:var(--r);background:var(--field);appearance:none}
+input::placeholder{color:var(--mute);opacity:1}
+input[aria-invalid=true]{border-color:var(--late)}
+.field{position:relative;display:grid;gap:6px;justify-items:start}.field>:not(.sr){width:100%}.field>.btn.quiet{width:auto}
+label,.lab{font-weight:600}
+.err{color:var(--late);font-weight:600;font-size:15px}.err:empty{display:none}
+.chips{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.chip{position:relative;display:grid}
+.chip span{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:6px 10px;border:var(--bw) solid var(--line);border-radius:var(--r);background:var(--field);text-align:center;transition:background-color .18s,color .18s}
+.chip input:checked+span{background:var(--pick);border-color:var(--pick);color:var(--on-pick)}
+.combo{position:relative}
+.combo ul{position:absolute;inset:calc(100% + 4px) 0 auto;z-index:20;max-height:290px;overflow:auto;background:var(--surface);border:var(--bw) solid var(--ink);border-radius:var(--r);box-shadow:0 12px 30px #0003}
+.combo li{display:grid;padding:10px 14px;cursor:pointer;border-top:1px solid var(--hair)}.combo li:first-child{border:0}
+.combo li span{color:var(--mute);font-size:14px}.combo li:hover,.combo li[aria-selected=true]{background:var(--hover)}
+.combo li.none{cursor:default;color:var(--mute)}mark{background:none;color:var(--link);text-decoration:underline;text-underline-offset:3px}
+.drop{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;padding:12px;border:2px dashed var(--line);border-radius:var(--r);text-align:center}
+.drop:hover{border-color:var(--ink)}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.thumbs:empty{display:none}
+.w{display:inline-block;max-width:100%}.saved-id{font-variant-numeric:tabular-nums}
+figure{position:relative}figure img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--r)}
+figure button{position:absolute;top:4px;right:4px;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:#000c;color:#fff}
+.tag{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-weight:600}
+.more{display:flex;margin:16px auto 0}
+.empty{display:grid;justify-items:center;gap:10px;padding:40px 16px;color:var(--mute);text-align:center}.empty .ic{width:36px;height:36px}
+.skel{height:64px;margin-bottom:8px;border-radius:var(--r);background:var(--hover);animation:pulse 1.2s ease-in-out infinite alternate}
+.dlg{width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:22px;border:var(--dlg-b,0);border-radius:var(--r2);background:var(--surface);color:var(--ink);overflow:auto}
+.dlg::backdrop{background:#0009}
+.dlg form{display:grid;gap:18px}.dlg-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.dlg h2{font-size:22px}
+.saved[open]{display:grid;justify-items:center;gap:10px;text-align:center}.saved .btn{width:100%;margin-top:8px}
+.dlg-mark{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--done);color:var(--on-done)}.dlg-mark .ic{width:28px;height:28px}
+.saved-id{font-size:32px;font-weight:700;line-height:1.1}
+.barcode{background:#fff;color:#000;padding:8px 12px;width:100%;max-width:300px}.barcode svg{display:block;width:100%;height:46px;fill:#000}
+.photo{padding:10px;width:min(720px,calc(100vw - 24px))}.photo img{display:block;width:100%;margin-top:8px;border-radius:var(--r)}.photo p{padding:10px 4px 2px}.photo .btn{margin-left:auto;display:flex}
+.toasts{position:fixed;inset:auto 12px calc(var(--foot,16px) + env(safe-area-inset-bottom));z-index:60;display:grid;justify-items:center;gap:8px;pointer-events:none}
+.toast{display:flex;align-items:center;gap:8px;max-width:440px;padding:12px 18px;border-radius:var(--r);background:var(--toast);color:var(--on-toast);font-weight:600;animation:rise .2s}
+.toast.bad{background:#b3190b;color:#fff}
+.ptr{position:fixed;inset:0 0 auto;z-index:70;display:grid;justify-items:center;pointer-events:none;transform:translateY(calc(var(--d,0px) - 72px));transition:transform .15s}
+.ptr span{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--act);color:var(--on-act);box-shadow:0 4px 14px #0004}.ptr .ic{transition:transform .2s}.ptr.ready .ic{transform:rotate(180deg)}.ptr.spin .ic{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{to{opacity:.45}}@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* หน้าจอ */
 body{font-size:17px;font-weight:500;}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(75vmax 48vmax at 104% 14%,#c6e3d7,#c6e3d700 70%)}
 h1,h2,h3,.btn,b{font-weight:600}label,.lab{font-weight:600}.ic{stroke-width:1.75}
@@ -51,7 +103,7 @@ h1,h2,h3,.btn,b{font-weight:600}label,.lab{font-weight:600}.ic{stroke-width:1.75
 .route footer{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--hair);padding-top:14px}
 .tag{padding:3px 13px;border-radius:99px;background:#fbecd9;color:var(--link);font-size:15px}.tag.late{background:#fbe1db;color:var(--late)}.tag.done{background:#dcefe6;color:#17583f}
 /* หน้าย่อย */
-.back{display:flex;align-items:center;gap:14px;margin-bottom:18px}.back h2{font-size:23px}
+.back{display:flex;align-items:center;gap:14px;margin-bottom:18px}.back h2{flex:1;font-size:23px}
 .items,#pendingList{display:grid;gap:10px;margin-top:12px}.empty{grid-column:1/-1}
 .item{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px}.item-open{flex:1;display:grid;grid-template:"d m t"/auto minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:8px;border:0;border-radius:20px;background:none;text-align:start}
 .item-main{display:flex;flex-wrap:wrap;gap:0 10px;color:var(--mute);font-size:15px}.item-main b{flex-basis:100%;color:var(--ink);font-size:17px;line-height:1.4}.item:hover{background:#fff}
@@ -82,73 +134,3 @@ input[type=search]{min-height:54px;border-radius:99px;padding-inline:20px}.find 
 @media(max-width:560px){.dlg{margin:auto auto calc(12px + env(safe-area-inset-bottom))}.dlg.photo,.dlg.saved{margin:auto}}
 @media(max-width:380px){.tools .chip span{font-size:14px}.hero h1{font-size:25px}.item{padding-right:10px}#pendingList .btn{padding-inline:16px}}
 @media(min-width:900px){.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:start}.top{grid-column:1/-1}.pills{flex-wrap:wrap}.sec{margin-top:0}.items,#pendingList{grid-template-columns:1fr 1fr}.filters .rep{grid-template-columns:repeat(4,minmax(0,1fr))}.acts .primary{width:auto}.hero .cube{width:200px}}
-</style>
-</head>
-<body data-card="route">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <linearGradient id="cf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8c192"/><stop offset="1" stop-color="#f1a076"/></linearGradient>
-  <linearGradient id="cs" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#f6b08b"/><stop offset="1" stop-color="#ec8762"/></linearGradient>
-  <linearGradient id="ct" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#f9c79b"/><stop offset="1" stop-color="#efa277"/></linearGradient>
-  <linearGradient id="cp" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#ee6b38"/><stop offset="1" stop-color="#e2592a"/></linearGradient>
-  <symbol id="cube" viewBox="0 0 294 275"><g stroke-linejoin="round" stroke-width="3">
-    <path d="M4 75 162 4l128 24L132 99z" fill="url(#ct)" stroke="url(#ct)"/><path d="M132 99 290 28l-4 180-124 63z" fill="url(#cs)" stroke="url(#cs)"/><path d="M4 75l128 24 30 172-132-24z" fill="url(#cf)" stroke="url(#cf)"/></g>
-    <path d="M4 76l128 24 30 171M132 100 290 29" fill="none" stroke="#c9653a" stroke-opacity=".45" stroke-width="1.5"/>
-    <path d="M55 85 213 14l28 5L83 90z" fill="url(#cp)"/><path d="M55 85l28 5 4 50-26-5z" fill="#e5602f"/><path d="M55 85l28 5" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/></symbol></defs></svg>
-<div class="wrap"><main>
-  <section data-pane="home"><div class="home">
-    <header class="top"><span class="face"><svg viewBox="0 0 294 275" aria-hidden="true"><use href="#cube"/></svg></span><p class="me"><b>พัสดุ LLKDC</b><span><i data-i="pin"></i>ลาดหลุมแก้ว</span></p>
-      <button class="btn icon" type="button" data-refresh aria-label="รีเฟรชข้อมูล"><i data-i="refresh"></i></button><a class="btn icon bell" href="#dashboard" data-filter="late"><i data-i="bell"></i><span class="sr">ค้างเกิน 3 วัน</span><b data-stat="overdue"></b></a></header>
-    <div>
-      <form class="find" id="homeSearch" role="search"><label><i data-i="search"></i><input id="homeQuery" type="search" aria-label="ค้นหาพัสดุ" placeholder="ชื่อผู้รับ หรือเลขพัสดุ" enterkeyhint="search"></label><button class="btn icon round" aria-label="ค้นหา"><i data-i="next"></i></button></form>
-      <nav class="pills" aria-label="เมนูหลัก"><a href="#register"><span><svg viewBox="0 0 294 275" aria-hidden="true"><use href="#cube"/></svg></span>รับพัสดุเข้า</a><a href="#update"><span><i data-i="hand"></i></span>ส่งมอบ</a><a href="#report"><span><i data-i="report"></i></span>รายงาน</a></nav>
-      <div class="hero card"><svg class="cube" viewBox="0 0 294 275" aria-hidden="true"><use href="#cube"/></svg><h1>รอผู้รับ <span data-stat="pending">-</span> ชิ้น</h1>
-        <dl><div><dt>เข้าวันนี้</dt><dd><span data-stat="today">-</span> ชิ้น</dd></div><div><dt>ค้างเกิน 3 วัน</dt><dd class="over"><span data-stat="overdue">-</span> ชิ้น</dd></div></dl>
-        <div class="bar" style="--p:var(--got,0%)"><i></i></div><small>รับแล้ว <span data-stat="received">-</span> จากทั้งหมด <span data-stat="total">-</span> ชิ้น</small></div>
-      <div class="points"><a class="card" href="#dashboard" data-filter="ค้างรับ" data-find="ป้อมหน้า">ค้างที่ป้อมหน้า<b><span data-point="ป้อมหน้า">-</span> ชิ้น</b></a><a class="card" href="#dashboard" data-filter="ค้างรับ" data-find="แคนทีน">ค้างที่แคนทีน<b><span data-point="แคนทีน">-</span> ชิ้น</b></a></div>
-    </div>
-    <div><div class="sec"><h2>รอนานที่สุด</h2><a href="#dashboard" data-filter="">ดูทั้งหมด</a></div><div data-oldest="3" data-list></div></div>
-  </div></section>
-
-  <section data-pane="register" class="flow" hidden>
-    <div class="back"><a class="btn icon" href="#home" aria-label="กลับหน้าแรก"><i data-i="back"></i></a><h2>รับพัสดุเข้า</h2></div>
-    <form id="registerForm" novalidate>
-      <div class="bar"><i></i></div>
-      <ol class="marks"><li data-stepmark>ของอะไร</li><li data-stepmark>ส่งถึงใคร</li><li data-stepmark>รูปและบันทึก</li></ol>
-      <div data-step>
-        <div class="field big"><span class="lab">วางของไว้ที่ไหน</span><div class="chips" id="pickupPoint" role="radiogroup" aria-label="จุดรับ"><label class="chip"><input type="radio" name="pickupPoint" value="ป้อมหน้า"><span>ป้อมหน้า</span></label><label class="chip"><input type="radio" name="pickupPoint" value="แคนทีน"><span>แคนทีน</span></label></div><p class="err" id="pickupPointErr" role="alert"></p></div>
-        <div class="field packs"><span class="lab">เป็นของประเภทไหน</span><div class="chips" id="packageType" role="radiogroup" aria-label="ประเภท"><label class="chip"><input type="radio" name="packageType" value="พัสดุ"><span>พัสดุ</span></label><label class="chip"><input type="radio" name="packageType" value="เอกสาร"><span>เอกสาร</span></label><label class="chip"><input type="radio" name="packageType" value="บิล"><span>บิล</span></label></div><p class="err" id="packageTypeErr" role="alert"></p></div>
-        <div class="nav"><button class="btn primary">ถัดไป</button></div>
-      </div>
-      <div data-step hidden>
-        <div class="field"><label for="recipientSearch">ผู้รับหรือแผนก</label><div class="combo"><input id="recipientSearch" type="text" role="combobox" aria-expanded="false" aria-controls="recipientList" autocomplete="off"><ul id="recipientList" role="listbox" hidden></ul></div><p class="err" id="recipientSearchErr" role="alert"></p></div>
-        <div class="field"><label for="sender">ใครฝากส่ง (ไม่ใส่ก็ได้)</label><input id="sender" type="text" autocomplete="off" placeholder="บริษัท หน่วยงาน หรือชื่อคน"></div>
-        <div class="nav"><button class="btn bare" type="button" data-prev>ย้อนกลับ</button><button class="btn primary">ถัดไป</button></div>
-      </div>
-      <div data-step hidden>
-        <div class="field"><span class="lab">รูปพัสดุ (ไม่เกิน 3 รูป)</span><input id="files" class="sr" type="file" accept="image/*" multiple><label class="drop" id="photoDrop" for="files"><i data-i="camera"></i><b>ถ่ายหรือเลือกรูป</b></label><div class="thumbs" id="photoThumbs"></div></div>
-        <dl class="sum"><dt>ถึง</dt><dd data-mirror="recipient">-</dd><dt>จาก</dt><dd data-mirror="sender">-</dd><dt>ประเภท</dt><dd data-mirror="packageType">-</dd><dt>จุดรับ</dt><dd data-mirror="pickupPoint">-</dd></dl>
-        <div class="nav"><button class="btn bare" type="button" data-prev>ย้อนกลับ</button><button class="btn primary" id="btnSave"><span>บันทึก</span></button></div>
-      </div>
-    </form>
-  </section>
-
-  <section data-pane="update" hidden>
-    <div class="back"><a class="btn icon" href="#home" aria-label="กลับหน้าแรก"><i data-i="back"></i></a><h2>ส่งมอบให้ผู้รับ</h2></div>
-    <div><input id="searchPackage" type="search" aria-label="ค้นหาพัสดุค้างรับ" placeholder="พิมพ์ชื่อคนที่มารับ"><div id="pendingList" data-list></div></div>
-  </section>
-
-  <section data-pane="dashboard" hidden>
-    <div class="back"><a class="btn icon" href="#home" aria-label="กลับหน้าแรก"><i data-i="back"></i></a><h2>รายการพัสดุ</h2></div>
-    <div><div class="tools"><input id="dashSearch" type="search" aria-label="ค้นหา" placeholder="ผู้รับ ผู้ส่ง หรือจุดรับ"><div class="chips" role="radiogroup" aria-label="สถานะ"><label class="chip"><input type="radio" name="statusFilter" value="" checked><span>ทั้งหมด</span></label><label class="chip"><input type="radio" name="statusFilter" value="ค้างรับ"><span>ค้างรับ</span></label><label class="chip"><input type="radio" name="statusFilter" value="late"><span>เกิน 3 วัน</span></label><label class="chip"><input type="radio" name="statusFilter" value="รับแล้ว"><span>รับแล้ว</span></label></div></div>
-      <p id="dashCount" aria-live="polite"></p><div id="dashList" data-list></div></div>
-  </section>
-
-  <section data-pane="report" hidden>
-    <div class="back"><a class="btn icon" href="#home" aria-label="กลับหน้าแรก"><i data-i="back"></i></a><h2>รายงาน</h2></div>
-    <div><div class="filters card"><div class="rep"><div class="field"><label for="reportRecipient">ผู้รับ</label><input id="reportRecipient" type="search"></div><div class="field"><label for="reportSender">ผู้ฝากส่ง</label><input id="reportSender" type="search"></div><div class="field"><label for="reportFrom">ตั้งแต่วันที่</label><input id="reportFrom" type="date"></div><div class="field"><label for="reportTo">ถึงวันที่</label><input id="reportTo" type="date"></div></div>
-      <div class="acts"><p id="reportCount" aria-live="polite"></p><button class="btn bare" id="btnReportClear" type="button">ล้างตัวกรอง</button><a class="btn bare" href="../admin.html">Admin</a><button class="btn primary" id="btnExport" type="button"><i data-i="download"></i><span>Export Excel</span></button></div></div><div id="reportList" data-list></div></div>
-  </section>
-</main></div>
-<script type="module" src="app.js"></script>
-</body>
-</html>

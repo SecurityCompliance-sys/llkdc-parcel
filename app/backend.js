@@ -1,5 +1,4 @@
 // การเชื่อมต่อภายนอกทั้งหมด (Firestore, Cloudinary, EmailJS, Excel) แยกจากหน้าจอ
-// ค่า config และรูปแบบข้อมูลเหมือน index.html เดิมทุกอย่าง
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import { getFirestore, collection, doc, getDocs, addDoc, updateDoc, query, orderBy, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';

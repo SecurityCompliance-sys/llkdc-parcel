@@ -1,4 +1,4 @@
-// ตรรกะหน้าจอที่ทั้ง 3 ดีไซน์ใช้ร่วมกัน — หน้าตาต่างกันที่ HTML/CSS ของแต่ละไฟล์
+// ตรรกะหน้าจอทั้งหมด — การเชื่อมต่อภายนอกอยู่ใน backend.js
 import * as api from './backend.js';
 import { icon } from './icons.js';
 
@@ -76,13 +76,11 @@ document.body.insertAdjacentHTML('beforeend', `
     </form>
   </dialog>
 
+  <dialog id="detailDialog" class="dlg detail" aria-labelledby="detailTitle"></dialog>
+
   <dialog id="photoDialog" class="dlg photo" aria-label="รูปภาพ">
     <button class="btn icon" type="button" data-close aria-label="ปิด">${icon('x')}</button><img id="photoImg" alt=""><p id="photoCap"></p>
   </dialog>`);
-
-// ดีไซน์ที่ตั้ง <body data-card="route"> ใช้การ์ดเส้นทางและหน้ารายละเอียดพัสดุแทนตาราง
-const ROUTE = document.body.dataset.card === 'route';
-if (ROUTE) document.body.insertAdjacentHTML('beforeend', '<dialog id="detailDialog" class="dlg detail" aria-labelledby="detailTitle"></dialog>');
 
 function toast(msg, kind = '', ms = 3000) {
   const el = document.createElement('div');
@@ -165,54 +163,21 @@ function render() {
   const today = formatDateTH(new Date()).slice(0, 10);
   const stats = {
     pending: pend.length, overdue: late.length, received: packages.length - pend.length, total: packages.length,
-    today: packages.filter(r => cleanDateTH(r.dateTH).startsWith(today)).length,
-    next: `LLKDC-${String(packages.length + 1).padStart(4, '0')}`,
-    updated: formatDateTH(new Date()).slice(11)
+    today: packages.filter(r => cleanDateTH(r.dateTH).startsWith(today)).length
   };
   $$('[data-stat]').forEach(el => { el.textContent = stats[el.dataset.stat] ?? '-'; });
   $$('[data-point]').forEach(el => { el.textContent = pend.filter(r => r.pickupPoint === el.dataset.point).length; });
-  $$('[data-nextbars]').forEach(el => { el.innerHTML = barcode(stats.next); });
   document.body.classList.toggle('has-late', late.length > 0);
   document.body.style.setProperty('--got', `${packages.length ? stats.received / packages.length * 100 : 0}%`);
 
-  // จำนวนที่ค้าง แยกตามอายุ
-  const buckets = [0, 1, 2, 3].map(n => [n === 0 ? 'เข้าวันนี้' : `${n} วัน`, pend.filter(r => daysWaiting(r) === n).length, ageLevel(n)]);
-  buckets.push([`เกิน ${LIMIT_DAYS} วัน`, late.length, 'late']);
-  const max = Math.max(1, ...buckets.map(b => b[1]));
-  $$('[data-aging]').forEach(el => {
-    el.innerHTML = buckets.map(([l, n, k]) => `<div class="age-row ${k}"><span>${l}</span><i style="--v:${n / max * 100}%"></i><b>${n}</b></div>`).join('');
-  });
-
-  // ชั้นวาง: 1 ช่อง = 1 ชิ้นที่ค้างอยู่
-  $$('[data-rack]').forEach(el => {
-    const points = [...new Set(pend.map(r => r.pickupPoint))];
-    el.innerHTML = points.map(p => {
-      const items = pend.filter(r => r.pickupPoint === p).sort((a, b) => timeOf(a) - timeOf(b));
-      return `<section><h3>${esc(p || 'ไม่ระบุ')} <span>${items.length} ชิ้น</span></h3><div class="slots">${items.map(r => {
-        const n = daysWaiting(r);
-        return `<button type="button" class="slot ${ageLevel(n)}" data-receive="${esc(r.id)}" title="${esc(r.recipient)}" aria-label="${esc(r.trackingId)} ${esc(r.recipient)} ${ageText(n)}"><b>${esc((r.trackingId || '').replace('LLKDC-', ''))}</b><span>${n === 0 ? 'วันนี้' : n + ' วัน'}</span></button>`;
-      }).join('')}</div></section>`;
-    }).join('') || emptyBox('ไม่มีพัสดุค้างรับ');
-  });
-
   // ค้างนานที่สุด
   $$('[data-oldest]').forEach(el => {
-    el.innerHTML = [...pend].sort((a, b) => timeOf(a) - timeOf(b)).slice(0, +el.dataset.oldest || 5).map(ROUTE ? routeCard : pkgCard).join('') || emptyBox('ไม่มีพัสดุค้างรับ');
+    el.innerHTML = [...pend].sort((a, b) => timeOf(a) - timeOf(b)).slice(0, +el.dataset.oldest || 5).map(routeCard).join('') || emptyBox('ไม่มีพัสดุค้างรับ');
   });
   renderPending(); renderDash(); renderReport();
 }
 const emptyBox = msg => `<div class="empty">${icon('box')}<p>${esc(msg)}</p></div>`;
 
-function pkgCard(r) {
-  const n = daysWaiting(r), lv = ageLevel(n);
-  return `<article class="pkg ${lv}">
-    <p class="pkg-id">${esc(r.trackingId)}</p>
-    <h3 class="pkg-name">${words(r.recipient || 'ไม่ระบุผู้รับ')}</h3>
-    <p class="pkg-meta"><span>${esc(r.type)}</span><span>${esc(r.pickupPoint)}</span>${r.sender ? `<span>จาก ${esc(r.sender)}</span>` : ''}</p>
-    <p class="pkg-age">${icon(lv === 'late' ? 'alert' : 'clock')}${ageText(n)}</p>
-    <button class="btn primary" type="button" data-receive="${esc(r.id)}" aria-label="ส่งมอบ ${esc(r.trackingId)}">ส่งมอบ</button>
-  </article>`;
-}
 // ---------- การ์ดเส้นทาง + รายละเอียดพัสดุ ----------
 const TYPE_ICON = { 'พัสดุ': 'box', 'เอกสาร': 'doc', 'บิล': 'bill' };
 const typeDisc = r => `<span class="disc">${icon(TYPE_ICON[r.type] || 'box')}</span>`;
@@ -259,26 +224,13 @@ const match = (r, q) => !q || ['recipient', 'sender', 'trackingId', 'pickupPoint
 function renderPending() {
   const q = low($('searchPackage').value);
   const list = packages.filter(r => isPending(r) && match(r, q));
-  $('pendingList').innerHTML = list.map(ROUTE ? r => itemCard(r, true) : pkgCard).join('') || emptyBox(q ? `ไม่พบ "${$('searchPackage').value}"` : 'ไม่มีพัสดุค้างรับ');
+  $('pendingList').innerHTML = list.map(r => itemCard(r, true)).join('') || emptyBox(q ? `ไม่พบ "${$('searchPackage').value}"` : 'ไม่มีพัสดุค้างรับ');
 }
 
-const COLS = [['id', 'เลขพัสดุ'], ['rcpt', 'ผู้รับ'], ['status', 'สถานะ'], ['type', 'ประเภท'], ['point', 'จุดรับ'], ['sender', 'ผู้ฝากส่ง'], ['date', 'วันที่เข้า'], ['recv', 'วันที่รับ'], ['pics', 'รูป']];
-function tableHtml(rows, key) {
+function listHtml(rows, key) {
   if (!rows.length) return emptyBox('ไม่พบรายการที่ตรงกับตัวกรอง');
-  const part = rows.slice(0, shown[key]);
-  const more = rows.length > part.length ? `<button class="btn more" type="button" data-more="${key}">แสดงเพิ่ม (เหลือ ${rows.length - part.length} รายการ)</button>` : '';
-  if (ROUTE) return `<div class="items">${part.map(r => itemCard(r)).join('')}</div>${more}`;
-  return `<div class="scroll"><table class="tbl"><thead><tr>${COLS.map(([c, l]) => `<th class="c-${c}">${l}</th>`).join('')}</tr></thead><tbody>${part.map(r => {
-    const n = daysWaiting(r), pend = isPending(r);
-    const pics = [...(r.fileUrls || []).map((u, i) => [u, `รูปพัสดุ ${i + 1}`]), [r.receiverPhotoUrl, 'รูปผู้รับ']].filter(([u]) => safeUrl(u));
-    const cell = {
-      id: esc(r.trackingId), rcpt: words(r.recipient || '-'), type: `${esc(r.type)}<span class="at"> · ${esc(r.pickupPoint)}</span>`, point: esc(r.pickupPoint), sender: esc(r.sender || '-'),
-      status: pend ? `<span class="tag ${ageLevel(n)}">${icon(isOverdue(r) ? 'alert' : 'clock')}${ageText(n)}</span>` : `<span class="tag done">${icon('check')}${esc(r.status)}</span>`,
-      date: esc(cleanDateTH(r.dateTH)), recv: esc(cleanDateTH(r.receivedTH) || '-'),
-      pics: pics.map(([u, l]) => `<button type="button" class="pic" data-photo="${esc(u)}" data-cap="${esc(`${r.trackingId} · ${l}`)}">${icon(l === 'รูปผู้รับ' ? 'user' : 'image')}<span class="sr">${l}</span></button>`).join('') || '-'
-    };
-    return `<tr>${COLS.map(([c, l]) => `<td class="c-${c}${cell[c] === '-' ? ' nil' : ''}" data-l="${l}">${cell[c]}</td>`).join('')}</tr>`;
-  }).join('')}</tbody></table></div>${more}`;
+  const part = rows.slice(0, shown[key]), rest = rows.length - part.length;
+  return `<div class="items">${part.map(r => itemCard(r)).join('')}</div>${rest ? `<button class="btn more" type="button" data-more="${key}">แสดงเพิ่ม (เหลือ ${rest} รายการ)</button>` : ''}`;
 }
 const radio = name => document.querySelector(`input[name="${name}"]:checked`)?.value || '';
 
@@ -286,7 +238,7 @@ function renderDash() {
   const f = radio('statusFilter'), q = low($('dashSearch').value);
   const rows = packages.filter(r => match(r, q) && (!f || (f === 'late' ? isOverdue(r) : r.status === f)));
   $('dashCount').textContent = `${rows.length} รายการ`;
-  $('dashList').innerHTML = tableHtml(rows, 'dash');
+  $('dashList').innerHTML = listHtml(rows, 'dash');
 }
 function reportRows() {
   const rc = low($('reportRecipient').value), sd = low($('reportSender').value);
@@ -303,7 +255,7 @@ function reportRows() {
 function renderReport() {
   const rows = reportRows();
   $('reportCount').textContent = rows.length === packages.length ? `ทั้งหมด ${rows.length} รายการ` : `พบ ${rows.length} จาก ${packages.length} รายการ`;
-  $('reportList').innerHTML = tableHtml(rows, 'report');
+  $('reportList').innerHTML = listHtml(rows, 'report');
 }
 
 // ---------- แท็บ (ใช้ hash เพื่อให้ปุ่มย้อนกลับของมือถือทำงาน) ----------
@@ -406,7 +358,6 @@ function validate(root) {
   return !bad.length;
 }
 function goStep(n) {
-  if (!steps.length) return;
   step = n;
   form.style.setProperty('--step', n);
   steps.forEach((s, i) => { s.hidden = i !== n; });
@@ -424,7 +375,7 @@ function resetForm() { form.reset(); person = null; photos = []; drawPhotos(); O
 
 form.addEventListener('submit', e => {
   e.preventDefault();
-  if (steps.length && step < steps.length - 1) { if (validate(steps[step])) goStep(step + 1); return; }
+  if (step < steps.length - 1) { if (validate(steps[step])) goStep(step + 1); return; }
   if (!validate(form)) return;
   busy($('btnSave'), 'กำลังบันทึก...', save);
 });
@@ -470,7 +421,7 @@ function openReceive(id) {
   $('receiveInfo').innerHTML = `<b>${esc(current.trackingId)}</b> ${words(current.recipient)}<br>${esc(current.type)} · ${esc(current.pickupPoint)} · ${ageText(daysWaiting(current))}`;
   $('receiverName').value = ''; receiverPhoto = null; thumbs($('receiverThumb'), [], '');
   setErr('receiverName', ''); $('receiverPhotoErr').textContent = '';
-  if ($('detailDialog')?.open) $('detailDialog').close();
+  $('detailDialog').close();
   $('receiveDialog').showModal();
 }
 $('btnSelf').addEventListener('click', () => { $('receiverName').value = current.recipient; setErr('receiverName', ''); });
@@ -528,11 +479,10 @@ document.addEventListener('click', e => {
   if ((el = hit('[data-filter]'))) {
     const r = document.querySelector(`input[name="statusFilter"][value="${el.dataset.filter}"]`);
     r.checked = true; $('dashSearch').value = el.dataset.find || ''; shown.dash = PAGE; renderDash();
-    if (el.tagName === 'BUTTON') $('dashList').scrollIntoView({ block: 'start' });
   }
 });
 $('searchPackage').addEventListener('input', renderPending);
-$('homeSearch')?.addEventListener('submit', e => {
+$('homeSearch').addEventListener('submit', e => {
   e.preventDefault();
   document.querySelector('input[name="statusFilter"][value=""]').checked = true;
   $('dashSearch').value = $('homeQuery').value.trim(); shown.dash = PAGE; renderDash();
