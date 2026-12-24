@@ -80,6 +80,10 @@ document.body.insertAdjacentHTML('beforeend', `
     <button class="btn icon" type="button" data-close aria-label="ปิด">${icon('x')}</button><img id="photoImg" alt=""><p id="photoCap"></p>
   </dialog>`);
 
+// ดีไซน์ที่ตั้ง <body data-card="route"> ใช้การ์ดเส้นทางและหน้ารายละเอียดพัสดุแทนตาราง
+const ROUTE = document.body.dataset.card === 'route';
+if (ROUTE) document.body.insertAdjacentHTML('beforeend', '<dialog id="detailDialog" class="dlg detail" aria-labelledby="detailTitle"></dialog>');
+
 function toast(msg, kind = '', ms = 3000) {
   const el = document.createElement('div');
   el.className = `toast ${kind}`;
@@ -169,6 +173,7 @@ function render() {
   $$('[data-point]').forEach(el => { el.textContent = pend.filter(r => r.pickupPoint === el.dataset.point).length; });
   $$('[data-nextbars]').forEach(el => { el.innerHTML = barcode(stats.next); });
   document.body.classList.toggle('has-late', late.length > 0);
+  document.body.style.setProperty('--got', `${packages.length ? stats.received / packages.length * 100 : 0}%`);
 
   // จำนวนที่ค้าง แยกตามอายุ
   const buckets = [0, 1, 2, 3].map(n => [n === 0 ? 'เข้าวันนี้' : `${n} วัน`, pend.filter(r => daysWaiting(r) === n).length, ageLevel(n)]);
@@ -192,7 +197,7 @@ function render() {
 
   // ค้างนานที่สุด
   $$('[data-oldest]').forEach(el => {
-    el.innerHTML = [...pend].sort((a, b) => timeOf(a) - timeOf(b)).slice(0, +el.dataset.oldest || 5).map(pkgCard).join('') || emptyBox('ไม่มีพัสดุค้างรับ');
+    el.innerHTML = [...pend].sort((a, b) => timeOf(a) - timeOf(b)).slice(0, +el.dataset.oldest || 5).map(ROUTE ? routeCard : pkgCard).join('') || emptyBox('ไม่มีพัสดุค้างรับ');
   });
   renderPending(); renderDash(); renderReport();
 }
@@ -208,18 +213,61 @@ function pkgCard(r) {
     <button class="btn primary" type="button" data-receive="${esc(r.id)}" aria-label="ส่งมอบ ${esc(r.trackingId)}">ส่งมอบ</button>
   </article>`;
 }
+// ---------- การ์ดเส้นทาง + รายละเอียดพัสดุ ----------
+const TYPE_ICON = { 'พัสดุ': 'box', 'เอกสาร': 'doc', 'บิล': 'bill' };
+const typeDisc = r => `<span class="disc">${icon(TYPE_ICON[r.type] || 'box')}</span>`;
+const statusText = r => isPending(r) ? ageText(daysWaiting(r)) : r.status;
+const statusTag = r => `<span class="tag ${isPending(r) ? ageLevel(daysWaiting(r)) : 'done'}">${isOverdue(r) ? icon('alert') : isPending(r) ? '' : icon('check')}${esc(statusText(r))}</span>`;
+const receiveBtn = r => `<button class="btn primary" type="button" data-receive="${esc(r.id)}" aria-label="ส่งมอบ ${esc(r.trackingId)}">ส่งมอบ</button>`;
+
+function routeCard(r) {
+  return `<article class="route card">
+    <header>${typeDisc(r)}<div><h3>${words(r.recipient || 'ไม่ระบุผู้รับ')}</h3><p>เลขพัสดุ ${esc(r.trackingId)}</p></div>
+      <button class="btn icon" type="button" data-detail="${esc(r.id)}" aria-label="ดูรายละเอียด ${esc(r.trackingId)}">${icon('go')}</button></header>
+    <dl class="path"><div><dt>จาก</dt><dd>${esc(r.sender || 'ไม่ระบุ')}</dd></div><div><dt>ฝากไว้ที่</dt><dd>${esc(r.pickupPoint || 'ไม่ระบุ')}</dd></div></dl>
+    <footer>${statusTag(r)}${receiveBtn(r)}</footer>
+  </article>`;
+}
+function itemCard(r, action) {
+  return `<article class="item card">
+    <button class="item-open" type="button" data-detail="${esc(r.id)}">${typeDisc(r)}<span class="item-main"><b>${words(r.recipient || 'ไม่ระบุผู้รับ')}</b><span>${esc(r.trackingId)}</span><span>${esc(r.pickupPoint)}</span></span>${statusTag(r)}</button>
+    ${action ? receiveBtn(r) : ''}
+  </article>`;
+}
+function openDetail(id) {
+  const r = packages.find(x => x.id === id);
+  if (!r) return;
+  const pend = isPending(r), due = formatDateTH(new Date(timeOf(r) + LIMIT_DAYS * DAY)).slice(0, 10);
+  const pics = [...(r.fileUrls || []).map((u, i) => [u, `รูปพัสดุ ${i + 1}`]), [r.receiverPhotoUrl, 'รูปผู้รับ']].filter(([u]) => safeUrl(u));
+  const line = [
+    ['done', 'ลงทะเบียนแล้ว', cleanDateTH(r.dateTH)],
+    [pend ? 'now' : 'done', `รอผู้รับที่${r.pickupPoint || 'จุดรับ'}`, `ครบ ${LIMIT_DAYS} วัน ${due}`],
+    [pend ? '' : 'done', pend ? 'ผู้รับมารับ' : 'รับแล้ว', pend ? '' : [cleanDateTH(r.receivedTH), r.receivedBy && `โดย ${r.receivedBy}`].filter(Boolean).join(' ')]
+  ];
+  $('detailDialog').innerHTML = `
+    <header class="dlg-head"><h2 id="detailTitle">รายละเอียดพัสดุ</h2><button class="btn icon" type="button" data-close aria-label="ปิด">${icon('x')}</button></header>
+    <div class="ticket"><h3>${esc(r.trackingId)}</h3><p>สถานะ</p>${statusTag(r)}<svg class="cube" viewBox="0 0 294 275" aria-hidden="true"><use href="#cube"/></svg></div>
+    <dl class="info"><div class="full"><dt>ผู้รับ</dt><dd>${words(r.recipient || '-')}</dd></div><div><dt>จาก</dt><dd>${esc(r.sender || 'ไม่ระบุ')}</dd></div><div><dt>ประเภท</dt><dd>${esc(r.type || '-')}</dd></div></dl>
+    <ol class="line">${line.map(([k, t, d]) => `<li class="${k}"${k === 'now' ? ' aria-current="step"' : ''}><b>${esc(t)}</b>${d ? `<span>${esc(d)}</span>` : ''}</li>`).join('')}</ol>
+    ${pics.length ? `<div class="thumbs">${pics.map(([u, l]) => `<button type="button" class="shot" data-photo="${esc(u)}" data-cap="${esc(`${r.trackingId} ${l}`)}"><img src="${esc(u)}" alt="${esc(l)}" loading="lazy"></button>`).join('')}</div>` : ''}
+    ${pend ? receiveBtn(r) : ''}`;
+  $('detailDialog').showModal();
+  $('detailDialog').scrollTop = 0;
+}
 const match = (r, q) => !q || ['recipient', 'sender', 'trackingId', 'pickupPoint', 'type'].some(k => low(r[k]).includes(q));
 
 function renderPending() {
   const q = low($('searchPackage').value);
   const list = packages.filter(r => isPending(r) && match(r, q));
-  $('pendingList').innerHTML = list.map(pkgCard).join('') || emptyBox(q ? `ไม่พบ "${$('searchPackage').value}"` : 'ไม่มีพัสดุค้างรับ');
+  $('pendingList').innerHTML = list.map(ROUTE ? r => itemCard(r, true) : pkgCard).join('') || emptyBox(q ? `ไม่พบ "${$('searchPackage').value}"` : 'ไม่มีพัสดุค้างรับ');
 }
 
 const COLS = [['id', 'เลขพัสดุ'], ['rcpt', 'ผู้รับ'], ['status', 'สถานะ'], ['type', 'ประเภท'], ['point', 'จุดรับ'], ['sender', 'ผู้ฝากส่ง'], ['date', 'วันที่เข้า'], ['recv', 'วันที่รับ'], ['pics', 'รูป']];
 function tableHtml(rows, key) {
   if (!rows.length) return emptyBox('ไม่พบรายการที่ตรงกับตัวกรอง');
   const part = rows.slice(0, shown[key]);
+  const more = rows.length > part.length ? `<button class="btn more" type="button" data-more="${key}">แสดงเพิ่ม (เหลือ ${rows.length - part.length} รายการ)</button>` : '';
+  if (ROUTE) return `<div class="items">${part.map(r => itemCard(r)).join('')}</div>${more}`;
   return `<div class="scroll"><table class="tbl"><thead><tr>${COLS.map(([c, l]) => `<th class="c-${c}">${l}</th>`).join('')}</tr></thead><tbody>${part.map(r => {
     const n = daysWaiting(r), pend = isPending(r);
     const pics = [...(r.fileUrls || []).map((u, i) => [u, `รูปพัสดุ ${i + 1}`]), [r.receiverPhotoUrl, 'รูปผู้รับ']].filter(([u]) => safeUrl(u));
@@ -230,7 +278,7 @@ function tableHtml(rows, key) {
       pics: pics.map(([u, l]) => `<button type="button" class="pic" data-photo="${esc(u)}" data-cap="${esc(`${r.trackingId} · ${l}`)}">${icon(l === 'รูปผู้รับ' ? 'user' : 'image')}<span class="sr">${l}</span></button>`).join('') || '-'
     };
     return `<tr>${COLS.map(([c, l]) => `<td class="c-${c}${cell[c] === '-' ? ' nil' : ''}" data-l="${l}">${cell[c]}</td>`).join('')}</tr>`;
-  }).join('')}</tbody></table></div>${rows.length > part.length ? `<button class="btn more" type="button" data-more="${key}">แสดงเพิ่ม (เหลือ ${rows.length - part.length} รายการ)</button>` : ''}`;
+  }).join('')}</tbody></table></div>${more}`;
 }
 const radio = name => document.querySelector(`input[name="${name}"]:checked`)?.value || '';
 
@@ -360,6 +408,7 @@ function validate(root) {
 function goStep(n) {
   if (!steps.length) return;
   step = n;
+  form.style.setProperty('--step', n);
   steps.forEach((s, i) => { s.hidden = i !== n; });
   $$('[data-stepmark]').forEach((m, i) => { m.classList.toggle('done', i < n); i === n ? m.setAttribute('aria-current', 'step') : m.removeAttribute('aria-current'); });
   mirror();
@@ -418,9 +467,10 @@ let current = null;
 function openReceive(id) {
   current = packages.find(r => r.id === id);
   if (!current) return;
-  $('receiveInfo').innerHTML = `<b>${esc(current.trackingId)}</b> ${esc(current.recipient)}<br>${esc(current.type)} · ${esc(current.pickupPoint)} · ${ageText(daysWaiting(current))}`;
+  $('receiveInfo').innerHTML = `<b>${esc(current.trackingId)}</b> ${words(current.recipient)}<br>${esc(current.type)} · ${esc(current.pickupPoint)} · ${ageText(daysWaiting(current))}`;
   $('receiverName').value = ''; receiverPhoto = null; thumbs($('receiverThumb'), [], '');
   setErr('receiverName', ''); $('receiverPhotoErr').textContent = '';
+  if ($('detailDialog')?.open) $('detailDialog').close();
   $('receiveDialog').showModal();
 }
 $('btnSelf').addEventListener('click', () => { $('receiverName').value = current.recipient; setErr('receiverName', ''); });
@@ -466,6 +516,7 @@ document.addEventListener('click', e => {
   if ((el = hit('[data-pick]'))) return pick(hits[+el.dataset.pick]);
   if (!hit('.combo')) closePeople();
   if ((el = hit('[data-receive]'))) return openReceive(el.dataset.receive);
+  if ((el = hit('[data-detail]'))) return openDetail(el.dataset.detail);
   if ((el = hit('[data-photo]'))) { $('photoImg').src = el.dataset.photo; $('photoImg').alt = $('photoCap').textContent = el.dataset.cap; return $('photoDialog').showModal(); }
   if ((el = hit('[data-close]'))) return el.closest('dialog').close();
   if (e.target.matches('dialog')) return e.target.close();
@@ -481,6 +532,12 @@ document.addEventListener('click', e => {
   }
 });
 $('searchPackage').addEventListener('input', renderPending);
+$('homeSearch')?.addEventListener('submit', e => {
+  e.preventDefault();
+  document.querySelector('input[name="statusFilter"][value=""]').checked = true;
+  $('dashSearch').value = $('homeQuery').value.trim(); shown.dash = PAGE; renderDash();
+  location.hash = '#dashboard';
+});
 $('dashSearch').addEventListener('input', () => { shown.dash = PAGE; renderDash(); });
 $$('input[name="statusFilter"]').forEach(r => r.addEventListener('change', () => { shown.dash = PAGE; renderDash(); }));
 ['reportRecipient', 'reportSender', 'reportFrom', 'reportTo'].forEach(id => $(id).addEventListener('input', () => { shown.report = PAGE; renderReport(); }));
