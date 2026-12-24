@@ -1,15 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Background circle -->
-  <circle cx="32" cy="32" r="32" fill="#1d4ed8"/>
-  <!-- Box body -->
-  <rect x="14" y="28" width="36" height="24" rx="3" fill="#ffffff"/>
-  <!-- Box lid top -->
-  <rect x="12" y="22" width="40" height="8" rx="2" fill="#bfdbfe"/>
-  <!-- Ribbon vertical -->
-  <rect x="29" y="22" width="6" height="30" fill="#1d4ed8" opacity="0.3"/>
-  <!-- Ribbon horizontal -->
-  <rect x="14" y="34" width="36" height="5" fill="#1d4ed8" opacity="0.3"/>
-  <!-- Bell notification dot -->
-  <circle cx="46" cy="18" r="7" fill="#f59e0b"/>
-  <text x="46" y="22" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff" font-family="Arial">!</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -9 294 294"><defs><linearGradient id="cf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8c192"/><stop offset="1" stop-color="#f1a076"/></linearGradient><linearGradient id="cs" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#ef9468"/><stop offset="1" stop-color="#dd6a40"/></linearGradient><linearGradient id="ct" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#f9c79b"/><stop offset="1" stop-color="#efa277"/></linearGradient><linearGradient id="cp" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#ee6b38"/><stop offset="1" stop-color="#e2592a"/></linearGradient></defs><g stroke-linejoin="round" stroke-width="3"><path d="M4 75 162 4l128 24L132 99z" fill="url(#ct)" stroke="url(#ct)"/><path d="M132 99 290 28l-4 180-124 63z" fill="url(#cs)" stroke="url(#cs)"/><path d="M4 75l128 24 30 172-132-24z" fill="url(#cf)" stroke="url(#cf)"/></g><path d="M4 76l128 24 30 171M132 100 290 29" fill="none" stroke="#c9653a" stroke-opacity=".45" stroke-width="1.5"/><path d="M45 83 203 12l46 8L91 91z" fill="url(#cp)"/><path d="M45 83l46 8 5 62-45-9z" fill="#e5602f"/></svg>

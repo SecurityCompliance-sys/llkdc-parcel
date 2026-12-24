@@ -59,7 +59,7 @@ figure button{position:absolute;top:4px;right:4px;width:36px;height:36px;display
 .saved-id{font-size:32px;font-weight:700;line-height:1.1}
 .barcode{background:#fff;color:#000;padding:8px 12px;width:100%;max-width:300px}.barcode svg{display:block;width:100%;height:46px;fill:#000}
 .photo{padding:10px;width:min(720px,calc(100vw - 24px))}.photo img{display:block;width:100%;margin-top:8px;border-radius:var(--r)}.photo p{padding:10px 4px 2px}.photo .btn{margin-left:auto;display:flex}
-.toasts{position:fixed;inset:auto 12px calc(var(--foot,16px) + env(safe-area-inset-bottom));z-index:60;display:grid;justify-items:center;gap:8px;pointer-events:none}
+.toasts{width:auto;height:auto;margin:0;padding:0;border:0;background:none;overflow:visible;position:fixed;inset:auto 12px calc(var(--foot,16px) + env(safe-area-inset-bottom));z-index:60;display:grid;justify-items:center;gap:8px;pointer-events:none}
 .toast{display:flex;align-items:center;gap:8px;max-width:440px;padding:12px 18px;border-radius:var(--r);background:var(--toast);color:var(--on-toast);font-weight:600;animation:rise .2s}
 .toast.bad{background:#b3190b;color:#fff}
 .ptr{position:fixed;inset:0 0 auto;z-index:70;display:grid;justify-items:center;pointer-events:none;transform:translateY(calc(var(--d,0px) - 72px));transition:transform .15s}

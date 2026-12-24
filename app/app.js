@@ -47,7 +47,7 @@ const ageLevel = n => n > LIMIT_DAYS ? 'late' : n >= LIMIT_DAYS - 1 ? 'soon' : '
 // ---------- แจ้งเตือน / กล่องโต้ตอบ ----------
 document.body.insertAdjacentHTML('beforeend', `
   <div id="ptr" class="ptr" aria-hidden="true"><span>${icon('refresh')}</span></div>
-  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+  <div id="toasts" class="toasts" popover="manual" role="status" aria-live="polite"></div>
 
   <dialog id="savedDialog" class="dlg saved" aria-labelledby="savedTitle">
     <span class="dlg-mark">${icon('check')}</span>
@@ -88,6 +88,8 @@ function toast(msg, kind = '', ms = 3000) {
   el.innerHTML = icon(kind === 'bad' ? 'alert' : 'check');
   el.append(msg);
   $('toasts').append(el);
+  // ยกข้อความขึ้นเหนือกล่องโต้ตอบที่เปิดอยู่
+  if ($('toasts').showPopover) { if ($('toasts').matches(':popover-open')) $('toasts').hidePopover(); $('toasts').showPopover(); }
   setTimeout(() => el.remove(), ms);
 }
 function setErr(id, msg) {
@@ -409,8 +411,8 @@ async function save() {
 const notify = (who, r, urls) => api.sendEmail({
   to_email: who.email, recipient_name: who.name || who.email, tracking_id: r.trackingId, pickup_point: r.pickupPoint, type: r.type, sender: r.sender || '-', date: r.dateTH,
   photo_buttons: urls.length
-    ? urls.map((u, i) => `<a href="${esc(u)}" target="_blank" style="display:inline-block;margin:0 8px 8px 0;padding:9px 18px;background:#0e2340;color:#ffffff;text-decoration:none;border-radius:6px;font-size:12.5px;font-weight:600;font-family:'Segoe UI',Arial,sans-serif;letter-spacing:0.2px">ดูรูปที่ ${i + 1}</a>`).join('')
-    : '<span style="color:#9a927f;font-size:12.5px">ไม่มีรูปแนบ</span>'
+    ? urls.map((u, i) => `<a href="${esc(u)}" target="_blank" style="display:inline-block;margin:0 8px 8px 0;padding:11px 22px;background:#e0984e;color:#2b1708;text-decoration:none;border-radius:99px;font-size:16px;font-weight:600">ดูรูปที่ ${i + 1}</a>`).join('')
+    : '<span style="color:#5d616a;font-size:16px">ไม่มีรูปแนบ</span>'
 });
 
 // ---------- ส่งมอบ ----------
