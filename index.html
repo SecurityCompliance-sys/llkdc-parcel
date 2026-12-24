@@ -667,7 +667,8 @@
     }
 
     function todayStr() {
-      return new Date().toLocaleDateString('th-TH', { day:'2-digit', month:'2-digit', year:'numeric', timeZone:'Asia/Bangkok' });
+      // ใช้ปี ค.ศ. ให้ตรงกับ dateTH ที่เก็บไว้ (th-TH จะได้ปี พ.ศ. ทำให้นับ "วันนี้" ไม่เจอ)
+      return formatDateTH(new Date()).slice(0, 10);
     }
 
     async function readFileAsBase64(file) {
@@ -809,11 +810,13 @@
 
     async function refreshCurrentTab() {
       const tab = currentTab();
+      markAllDirty(); // ฟังก์ชันโหลดจะข้ามทันทีถ้าไม่ถูกทำเครื่องหมายว่าต้องโหลดใหม่
       try {
         if (tab === 'dashboard')      await loadDashboard();
         else if (tab === 'update')    await loadPending();
         else if (tab === 'report')    await loadReport();
-        else { markAllDirty(); await loadMapping(); }
+        else                          await loadMapping();
+        if (tab !== 'register' && _dirty[tab]) throw new Error('load failed');
         showToast('รีเฟรชข้อมูลแล้ว', 'success', 1800);
       } catch (e) {
         console.warn('refresh error:', e);
